@@ -108,6 +108,42 @@
     [data-theme="dark"] .btn-capture {
         box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
     }
+
+    /* Upload area styles */
+    .upload-zone {
+        border: 2px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 2rem;
+        background: #f8fafc;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .upload-zone:hover {
+        border-color: var(--primary-color);
+        background: #f1f5f9;
+    }
+
+    .upload-zone.dragover {
+        border-color: var(--primary-color);
+        background: #e0e7ff;
+        transform: scale(1.02);
+    }
+
+    [data-theme="dark"] .upload-zone {
+        background: var(--card-bg);
+        border-color: #475569;
+    }
+
+    [data-theme="dark"] .upload-zone:hover {
+        background: #334155;
+        border-color: var(--primary-color);
+    }
+
+    [data-theme="dark"] .upload-zone.dragover {
+        background: #1e293b;
+        border-color: var(--primary-color);
+    }
 </style>
 {% endblock %}
 
@@ -132,6 +168,39 @@
                 <i class="fas fa-upload" style="margin-right: 8px;"></i>Scan QR
             </button>
         </form>
+    </div>
+
+    <!-- Image Upload Section -->
+    <div class="upload-section mt-4">
+        <div class="text-center mb-3">
+            <span class="text-muted">or</span>
+        </div>
+        <div class="upload-area">
+            <form id="imageUploadForm" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="upload-zone" id="uploadZone">
+                    <input type="file" id="imageFile" name="image_file" accept="image/*" style="display: none;">
+                    <div class="upload-content">
+                        <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
+                        <p class="mb-2">Drop your QR code image here or click to browse</p>
+                        <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('imageFile').click()">
+                            <i class="fas fa-folder-open me-2"></i>Choose File
+                        </button>
+                    </div>
+                </div>
+                <div id="selectedImage" style="display: none;" class="mt-3">
+                    <img id="previewImage" class="img-fluid rounded" style="max-height: 200px;">
+                    <div class="mt-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-qrcode me-2"></i>Scan This QR Code
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary ms-2" onclick="clearSelectedImage()">
+                            <i class="fas fa-times me-2"></i>Clear
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
     </div>
 
     <script>
@@ -190,6 +259,103 @@
                 video.style.display = 'block';
                 snap.textContent = 'Capture';
                 imageData.value = '';
+            })
+            .catch(error => {
+                alert('Error: ' + error);
+            });
+        });
+
+        // Image upload functionality
+        const uploadZone = document.getElementById('uploadZone');
+        const imageFile = document.getElementById('imageFile');
+        const selectedImage = document.getElementById('selectedImage');
+        const previewImage = document.getElementById('previewImage');
+        const imageUploadForm = document.getElementById('imageUploadForm');
+
+        // Click to upload
+        uploadZone.addEventListener('click', function(e) {
+            if (e.target.tagName !== 'BUTTON') {
+                imageFile.click();
+            }
+        });
+
+        // Drag and drop functionality
+        uploadZone.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        });
+
+        // File selection
+        imageFile.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                handleFileSelect(file);
+            }
+        });
+
+        function handleFileSelect(file) {
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                alert('Please select an image file.');
+                return;
+            }
+
+            // Validate file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('File size must be less than 5MB.');
+                return;
+            }
+
+            // Show preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImage.src = e.target.result;
+                selectedImage.style.display = 'block';
+                uploadZone.style.display = 'none';
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearSelectedImage() {
+            previewImage.src = '';
+            selectedImage.style.display = 'none';
+            uploadZone.style.display = 'block';
+            imageFile.value = '';
+        }
+
+        // Handle image upload form submission
+        imageUploadForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            fetch('/camera/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            })
+            .then(response => response.text())
+            .then(data => {
+                alert(data);
+                // Reset upload view
+                clearSelectedImage();
             })
             .catch(error => {
                 alert('Error: ' + error);
