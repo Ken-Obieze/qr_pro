@@ -37,28 +37,27 @@
                             <small class="text-muted">Give your QR code a memorable name (optional)</small>
                         </div>
 
-                        <div class="mb-4">
-                            <label for="{{ form.url.id_for_label }}" class="form-label fw-semibold">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"
-                                    style="margin-right: 8px;">
-                                    <path
-                                        d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zM16 18H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
-                                </svg>
-                                Website URL
+                        <div class="form-group mb-4">
+                            <label for="id_content" class="form-label fw-bold">
+                                <i class="fas fa-font me-2"></i> Content to Encode
                             </label>
-                            {{ form.url }}
-                            {% if form.url.errors %}
-                            <div class="text-danger mt-1">
-                                {% for error in form.url.errors %}
-                                <small>❌ {{ error }}</small>
+                            {{ form.content }}
+                            <div class="form-text">Enter any text or URL to encode into QR code</div>
+
+                            <div class="form-check mt-2">
+                                {{ form.is_url }}
+                                <label class="form-check-label" for="{{ form.is_url.id_for_label }}">
+                                    Treat as URL (adds http:// if missing)
+                                </label>
+                            </div>
+
+                            {% if form.content.errors %}
+                            <div class="alert alert-danger mt-2">
+                                {% for error in form.content.errors %}
+                                <i class="fas fa-exclamation-circle me-1"></i> {{ error }}
                                 {% endfor %}
                             </div>
                             {% endif %}
-                            <div class="valid-feedback" style="display: none;">
-                                ✅ URL looks good!
-                            </div>
-                            <small class="text-muted">Enter the URL you want to encode (e.g.,
-                                https://example.com)</small>
                         </div>
 
                         <div class="text-center">
@@ -134,5 +133,39 @@
 
     // Auto-focus on URL field
     urlInput.focus();
+
+    function toggleUrlValidation(checkbox) {
+    const contentField = document.getElementById('id_content');
+    if (checkbox.checked) {
+        contentField.setAttribute('type', 'url');
+        contentField.placeholder = 'https://example.com';
+    } else {
+        contentField.setAttribute('type', 'text');
+        contentField.placeholder = 'Enter any text or message';
+    }
+}
+
+// Update success message with content preview
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('qrForm');
+    const successMessage = document.getElementById('successMessage');
+    const successContent = document.getElementById('successContent');
+    
+    form.addEventListener('submit', function(e) {
+        const content = document.getElementById('id_content').value;
+        const isUrl = document.getElementById('id_is_url').checked;
+        
+        if (content && successMessage) {
+            let preview = content;
+            if (isUrl) {
+                preview = `<a href="${content.startsWith('http') ? '' : 'http://'}${content}" 
+                          target="_blank" class="text-break">${content}</a>`;
+            } else if (content.length > 50) {
+                preview = content.substring(0, 50) + '...';
+            }
+            successContent.innerHTML = preview;
+        }
+    });
+});
 </script>
 {% endblock %}

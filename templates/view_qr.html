@@ -31,6 +31,18 @@
                                     <small class="text-muted d-block">Name</small>
                                     <span class="fw-semibold">{{ name }}</span>
                                 </div>
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">Content Type</small>
+                                    <span class="fw-semibold">{% if is_url %}URL{% else %}Text{% endif %}</span>
+                                </div>
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">Encoded Content</small>
+                                    {% if is_url %}
+                                        <a href="{{ content }}" target="_blank" class="text-break fw-semibold">{{ content }}</a>
+                                    {% else %}
+                                        <span class="fw-semibold text-break">{{ content }}</span>
+                                    {% endif %}
+                                </div>
                                 <div class="mb-4">
                                     <small class="text-muted d-block">File Name</small>
                                     <span class="fw-semibold">{{ file_name }}</span>

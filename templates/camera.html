@@ -1,0 +1,203 @@
+{% extends 'base.html' %}
+
+{% block title %} Decode QR {% endblock %}
+
+{% block extra_css %}
+<style>
+    .camera-container {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: var(--card-bg);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        text-align: center;
+    }
+
+    .camera-title {
+        color: var(--primary-color);
+        margin-bottom: 2rem;
+        font-weight: 700;
+    }
+
+    .camera-preview {
+        position: relative;
+        width: 100%;
+        max-width: 640px;
+        margin: 0 auto 2rem;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        background: #000;
+    }
+
+    #video, #canvas {
+        width: 100%;
+        height: auto;
+        display: block;
+    }
+
+    .btn-capture {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        color: white;
+        border: none;
+        padding: 0.8rem 2rem;
+        font-size: 1.1rem;
+        border-radius: 50px;
+        margin: 0.5rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-weight: 600;
+        box-shadow: 0 4px 15px rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-capture:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    }
+
+    .btn-capture:active {
+        transform: translateY(0);
+    }
+
+    #snap {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    }
+
+    #uploadForm {
+        display: inline-block;
+        margin: 0 0.5rem;
+    }
+
+    #uploadForm button {
+        background: linear-gradient(135deg, #10b981, #059669);
+    }
+
+    .button-group {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-top: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+        .camera-container {
+            padding: 1.5rem;
+            margin: 1rem;
+        }
+        
+        .button-group {
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .btn-capture, #uploadForm {
+            width: 100%;
+            max-width: 300px;
+            margin: 0.5rem 0;
+        }
+    }
+
+    /* Dark mode specific styles */
+    [data-theme="dark"] .camera-container {
+        background: var(--card-bg);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    [data-theme="dark"] .btn-capture {
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="camera-container">
+    <h1 class="camera-title">QR Code Scanner</h1>
+    
+    <div class="camera-preview">
+        <video id="video" autoplay playsinline></video>
+        <canvas id="canvas" style="display:none;"></canvas>
+    </div>
+    
+    <div class="button-group">
+        <button id="snap" class="btn-capture">
+            <i class="fas fa-camera" style="margin-right: 8px;"></i>Capture
+        </button>
+        
+        <form id="uploadForm" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            <input type="hidden" name="image" id="imageData">
+            <button type="submit" class="btn-capture">
+                <i class="fas fa-upload" style="margin-right: 8px;"></i>Scan QR
+            </button>
+        </form>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const snap = document.getElementById('snap');
+        const imageData = document.getElementById('imageData');
+
+        // Request camera access
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => { video.srcObject = stream; })
+            .catch(err => { alert("Camera access denied: " + err); });
+
+        // Capture image
+        let isCaptured = false;
+        
+        snap.addEventListener("click", () => {
+            if (!isCaptured) {
+                const context = canvas.getContext('2d');
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                imageData.value = canvas.toDataURL('image/png');
+                
+                // Show captured image preview
+                canvas.style.display = 'block';
+                video.style.display = 'none';
+                snap.textContent = 'Retake';
+                isCaptured = true;
+            } else {
+                // Reset for retake
+                canvas.style.display = 'none';
+                video.style.display = 'block';
+                snap.textContent = 'Capture';
+                imageData.value = '';
+                isCaptured = false;
+            }
+        });
+
+        // Handle form submission
+        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            fetch('/camera/', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
+            })
+            .then(response => response.text())
+            .then(data => {
+                alert(data);
+                // Reset camera view
+                canvas.style.display = 'none';
+                video.style.display = 'block';
+                snap.textContent = 'Capture';
+                imageData.value = '';
+            })
+            .catch(error => {
+                alert('Error: ' + error);
+            });
+        });
+
+    </script>
+</div>
+
+</html>
+{% endblock %}

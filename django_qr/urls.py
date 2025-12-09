@@ -16,12 +16,13 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from .views import generate_qr, home
+from .views import generate_qr, home, camera_view
 from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', home, name='home'),
-    path('qr', generate_qr, name='generate_qr')
+    path('qr', generate_qr, name='generate_qr'),
+    path('camera/', camera_view, name='camera'),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
