@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+
+{% block title %}QR Code Scan Result{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="main-container">
+        <div class="text-center mb-5 fade-in-up">
+            <div class="mb-3" style="animation: pulse 2s ease-in-out;">
+                {% if qr_data %}
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="#10b981">
+                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" />
+                    </svg>
+                {% else %}
+                    <svg width="60" height="60" viewBox="0 0 24 24" fill="#f59e0b">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                    </svg>
+                {% endif %}
+            </div>
+            <h1 class="fw-bold mb-3">
+                {% if qr_data %}
+                    QR Code Detected!
+                {% else %}
+                    No QR Code Found
+                {% endif %}
+            </h1>
+            <p class="text-muted">
+                {% if qr_data %}
+                    Successfully decoded the QR code from your image.
+                {% else %}
+                    We couldn't find any QR codes in the uploaded image.
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="qr-display fade-in-up" style="animation-delay: 0.2s;">
+                    <div class="row align-items-center">
+                        <div class="col-md-6 text-center mb-4 mb-md-0">
+                            <h3 class="fw-bold mb-3">Scan Results</h3>
+                            {% if qr_data %}
+                                <div class="scan-result-container">
+                                    {% for data in qr_data %}
+                                        <div class="scan-result-item mb-3">
+                                            <div class="card">
+                                                <div class="card-body">
+                                                    <h6 class="card-subtitle mb-2 text-muted">QR Code #{{ forloop.counter }}</h6>
+                                                    <div class="result-content">
+                                                        {% if "http://" in data or "https://" in data %}
+                                                            <a href="{{ data }}" target="_blank" class="result-link text-break">
+                                                                {{ data }}
+                                                                <i class="fas fa-external-link-alt ms-2"></i>
+                                                            </a>
+                                                        {% else %}
+                                                            <span class="result-text text-break">{{ data }}</span>
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="mt-2">
+                                                        <button class="btn btn-sm btn-outline-primary" onclick="copyToClipboard('{{ data|escapejs }}')">
+                                                            <i class="fas fa-copy me-1"></i>Copy
+                                                        </button>
+                                                        {% if "http://" in data or "https://" in data %}
+                                                            <a href="{{ data }}" target="_blank" class="btn btn-sm btn-outline-secondary ms-2">
+                                                                <i class="fas fa-external-link-alt me-1"></i>Open
+                                                            </a>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                <div class="no-result-container">
+                                    <div class="alert alert-warning">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>
+                                        No QR codes were detected in the image. Please try with a clearer image containing a visible QR code.
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <div class="ps-md-4">
+                                <h4 class="fw-bold mb-3">Scan Details</h4>
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">Scan Method</small>
+                                    <span class="fw-semibold">{{ scan_method|default:"Unknown" }}</span>
+                                </div>
+                                {% if qr_data %}
+                                    <div class="mb-3">
+                                        <small class="text-muted d-block">QR Codes Found</small>
+                                        <span class="fw-semibold">{{ qr_data|length }}</span>
+                                    </div>
+                                {% endif %}
+                                <div class="mb-4">
+                                    <small class="text-muted d-block">Scan Time</small>
+                                    <span class="fw-semibold">{{ scan_time|default:"Just now" }}</span>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <a href="{% url 'camera' %}" class="btn btn-primary text-center">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"
+                                            style="margin-right: 8px;">
+                                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                                        </svg>
+                                        Scan Another QR Code
+                                    </a>
+
+                                    <a href="{% url 'generate_qr' %}" class="btn btn-outline-primary">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"
+                                            style="margin-right: 8px;">
+                                            <path d="M4 11h5V5H4v6zm0 7h5v-6H4v6zm6 0h5v-6h-5v6zm6 0h5v-6h-5v6zm-6-7h5V5h-5v6zm6-6v6h5V5h-5z"/>
+                                        </svg>
+                                        Generate QR Code
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-5 fade-in-up" style="animation-delay: 0.4s;">
+                    <h5 class="fw-bold mb-3">What's Next?</h5>
+                    <p class="text-muted mb-4">
+                        {% if qr_data %}
+                            You can copy the decoded content, visit links, or scan more QR codes.
+                        {% else %}
+                            Try taking a clearer photo or ensure the QR code is properly visible in the image.
+                        {% endif %}
+                    </p>
+
+                    <div class="row g-3 justify-content-center">
+                        <div class="col-auto">
+                            <div class="p-3 rounded bg-light" style="transition: transform 0.3s ease;"
+                                onmouseover="this.style.transform='scale(1.1)'"
+                                onmouseout="this.style.transform='scale(1)'">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="#6366f1">
+                                    <path d="M3 11h8V3H3v8zm2-6h4v4H5V5zM3 21h8v-8H3v8zm2-6h4v4H5v-4zM13 3v8h8V3h-8zm6 6h-4V5h4v4z"/>
+                                </svg>
+                                <small class="d-block mt-2">Scan Again</small>
+                            </div>
+                        </div>
+                        {% if qr_data %}
+                            <div class="col-auto">
+                                <div class="p-3 rounded bg-light" style="transition: transform 0.3s ease;"
+                                    onmouseover="this.style.transform='scale(1.1)'"
+                                    onmouseout="this.style.transform='scale(1)'">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="#8b5cf6">
+                                        <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                                    </svg>
+                                    <small class="d-block mt-2">Copy Content</small>
+                                </div>
+                            </div>
+                        {% endif %}
+                        <div class="col-auto">
+                            <div class="p-3 rounded bg-light" style="transition: transform 0.3s ease;"
+                                onmouseover="this.style.transform='scale(1.1)'"
+                                onmouseout="this.style.transform='scale(1)'">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="#ec4899">
+                                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                                </svg>
+                                <small class="d-block mt-2">Generate QR</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4 fade-in" style="animation-delay: 0.6s;">
+                    <a href="{% url 'home' %}" class="text-muted text-decoration-none">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
+                        </svg>
+                        Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        // Show success feedback
+        const button = event.target.closest('button');
+        const originalHTML = button.innerHTML;
+        button.innerHTML = '<i class="fas fa-check me-1"></i>Copied!';
+        button.classList.remove('btn-outline-primary');
+        button.classList.add('btn-success');
+        
+        setTimeout(function() {
+            button.innerHTML = originalHTML;
+            button.classList.remove('btn-success');
+            button.classList.add('btn-outline-primary');
+        }, 2000);
+    }).catch(function(err) {
+        console.error('Failed to copy: ', err);
+        alert('Failed to copy to clipboard');
+    });
+}
+</script>
+
+<style>
+.scan-result-item {
+    animation: fadeInUp 0.5s ease-out;
+}
+
+.scan-result-item:nth-child(n+2) {
+    animation-delay: 0.1s;
+}
+
+.result-link {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.result-link:hover {
+    text-decoration: underline;
+}
+
+.result-text {
+    color: var(--text-color);
+    font-family: monospace;
+    background: var(--card-bg);
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+    border: 1px solid var(--border-color);
+    display: inline-block;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+{% endblock %}

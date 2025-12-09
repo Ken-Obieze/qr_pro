@@ -31,7 +31,8 @@
         background: #000;
     }
 
-    #video, #canvas {
+    #video,
+    #canvas {
         width: 100%;
         height: auto;
         display: block;
@@ -86,13 +87,14 @@
             padding: 1.5rem;
             margin: 1rem;
         }
-        
+
         .button-group {
             flex-direction: column;
             align-items: center;
         }
-        
-        .btn-capture, #uploadForm {
+
+        .btn-capture,
+        #uploadForm {
             width: 100%;
             max-width: 300px;
             margin: 0.5rem 0;
@@ -150,17 +152,17 @@
 {% block content %}
 <div class="camera-container">
     <h1 class="camera-title">QR Code Scanner</h1>
-    
+
     <div class="camera-preview">
         <video id="video" autoplay playsinline></video>
         <canvas id="canvas" style="display:none;"></canvas>
     </div>
-    
+
     <div class="button-group">
         <button id="snap" class="btn-capture">
             <i class="fas fa-camera" style="margin-right: 8px;"></i>Capture
         </button>
-        
+
         <form id="uploadForm" method="POST" enctype="multipart/form-data">
             {% csrf_token %}
             <input type="hidden" name="image" id="imageData">
@@ -183,7 +185,8 @@
                     <div class="upload-content">
                         <i class="fas fa-cloud-upload-alt fa-3x text-muted mb-3"></i>
                         <p class="mb-2">Drop your QR code image here or click to browse</p>
-                        <button type="button" class="btn btn-outline-primary" onclick="document.getElementById('imageFile').click()">
+                        <button type="button" class="btn btn-outline-primary"
+                            onclick="document.getElementById('imageFile').click()">
                             <i class="fas fa-folder-open me-2"></i>Choose File
                         </button>
                     </div>
@@ -216,13 +219,13 @@
 
         // Capture image
         let isCaptured = false;
-        
+
         snap.addEventListener("click", () => {
             if (!isCaptured) {
                 const context = canvas.getContext('2d');
                 context.drawImage(video, 0, 0, canvas.width, canvas.height);
                 imageData.value = canvas.toDataURL('image/png');
-                
+
                 // Show captured image preview
                 canvas.style.display = 'block';
                 video.style.display = 'none';
@@ -238,9 +241,11 @@
             }
         });
 
-        // Handle form submission
-        document.getElementById('uploadForm').addEventListener('submit', function(e) {
+        // Handle camera form submission
+        document.getElementById('uploadForm').addEventListener('submit', function (e) {
             e.preventDefault();
+            
+            console.log('Camera form submitted'); // Debug
             
             const formData = new FormData(this);
             
@@ -251,18 +256,54 @@
                     'X-CSRFToken': '{{ csrf_token }}'
                 }
             })
-            .then(response => response.text())
-            .then(data => {
-                alert(data);
-                // Reset camera view
-                canvas.style.display = 'none';
-                video.style.display = 'block';
-                snap.textContent = 'Capture';
-                imageData.value = '';
-            })
-            .catch(error => {
-                alert('Error: ' + error);
-            });
+                .then(response => {
+                    console.log('Response received:', response); // Debug
+                    return response.text();
+                })
+                .then(data => {
+                    console.log('Response data:', data); // Debug
+                    console.log('Checking for scan_result:', data.includes('scan_result')); // Debug
+                    
+                    // If the response contains scan result, display it directly
+                    if (data.includes('scan_result') || data.includes('QR Code Scan Result')) {
+                        console.log('Scan result detected, processing...'); // Debug
+                        
+                        // Create a temporary div to parse the HTML response
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = data;
+
+                        // Extract just the scan result content
+                        const scanResultContent = tempDiv.querySelector('.main-container') || tempDiv.querySelector('body');
+
+                        if (scanResultContent) {
+                            console.log('Scan result content found, replacing page...'); // Debug
+                            
+                            // Replace the current page content
+                            document.body.innerHTML = scanResultContent.innerHTML;
+
+                            // Update title
+                            const newTitle = tempDiv.querySelector('title');
+                            if (newTitle) {
+                                document.title = newTitle.textContent;
+                            }
+                        } else {
+                            console.log('No scan result content found'); // Debug
+                        }
+                    } else {
+                        console.log('No scan result in response, showing alert'); // Debug
+                        // Show error message as alert
+                        alert(data);
+                        // Reset camera view
+                        canvas.style.display = 'none';
+                        video.style.display = 'block';
+                        snap.textContent = 'Capture';
+                        imageData.value = '';
+                    }
+                })
+                .catch(error => {
+                    console.error('Fetch error:', error); // Debug
+                    alert('Error: ' + error);
+                });
         });
 
         // Image upload functionality
@@ -273,27 +314,27 @@
         const imageUploadForm = document.getElementById('imageUploadForm');
 
         // Click to upload
-        uploadZone.addEventListener('click', function(e) {
+        uploadZone.addEventListener('click', function (e) {
             if (e.target.tagName !== 'BUTTON') {
                 imageFile.click();
             }
         });
 
         // Drag and drop functionality
-        uploadZone.addEventListener('dragover', function(e) {
+        uploadZone.addEventListener('dragover', function (e) {
             e.preventDefault();
             uploadZone.classList.add('dragover');
         });
 
-        uploadZone.addEventListener('dragleave', function(e) {
+        uploadZone.addEventListener('dragleave', function (e) {
             e.preventDefault();
             uploadZone.classList.remove('dragover');
         });
 
-        uploadZone.addEventListener('drop', function(e) {
+        uploadZone.addEventListener('drop', function (e) {
             e.preventDefault();
             uploadZone.classList.remove('dragover');
-            
+
             const files = e.dataTransfer.files;
             if (files.length > 0) {
                 handleFileSelect(files[0]);
@@ -301,7 +342,7 @@
         });
 
         // File selection
-        imageFile.addEventListener('change', function(e) {
+        imageFile.addEventListener('change', function (e) {
             const file = e.target.files[0];
             if (file) {
                 handleFileSelect(file);
@@ -323,7 +364,7 @@
 
             // Show preview
             const reader = new FileReader();
-            reader.onload = function(e) {
+            reader.onload = function (e) {
                 previewImage.src = e.target.result;
                 selectedImage.style.display = 'block';
                 uploadZone.style.display = 'none';
@@ -339,11 +380,11 @@
         }
 
         // Handle image upload form submission
-        imageUploadForm.addEventListener('submit', function(e) {
+        imageUploadForm.addEventListener('submit', function (e) {
             e.preventDefault();
-            
+
             const formData = new FormData(this);
-            
+
             fetch('/camera/', {
                 method: 'POST',
                 body: formData,
@@ -351,18 +392,41 @@
                     'X-CSRFToken': '{{ csrf_token }}'
                 }
             })
-            .then(response => response.text())
-            .then(data => {
-                alert(data);
-                // Reset upload view
-                clearSelectedImage();
-            })
-            .catch(error => {
-                alert('Error: ' + error);
-            });
+                .then(response => response.text())
+                .then(data => {
+                    // If the response contains scan result, display it directly
+                    if (data.includes('scan_result') || data.includes('QR Code Scan Result')) {
+                        // Create a temporary div to parse the HTML response
+                        const tempDiv = document.createElement('div');
+                        tempDiv.innerHTML = data;
+
+                        // Extract just the scan result content
+                        const scanResultContent = tempDiv.querySelector('.main-container') || tempDiv.querySelector('body');
+
+                        if (scanResultContent) {
+                            // Replace the current page content
+                            document.body.innerHTML = scanResultContent.innerHTML;
+
+                            // Update title
+                            const newTitle = tempDiv.querySelector('title');
+                            if (newTitle) {
+                                document.title = newTitle.textContent;
+                            }
+                        }
+                    } else {
+                        alert(data);
+                        // Reset upload view
+                        clearSelectedImage();
+                    }
+                })
+                .catch(error => {
+                    alert('Error: ' + error);
+                });
         });
 
     </script>
+
+
 </div>
 
 </html>
