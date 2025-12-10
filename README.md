@@ -1,36 +1,59 @@
-# QR Code Generator
+# QR Code Generator & Scanner
 
 ![Python](https://img.shields.io/badge/python-3.8+-blue.svg)
 ![Django](https://img.shields.io/badge/django-4.2+-green.svg)
 ![Bootstrap](https://img.shields.io/badge/bootstrap-5-purple.svg)
+![OpenCV](https://img.shields.io/badge/opencv-4.5+-red.svg)
 ![License](https://img.shields.io/badge/license-Open%20Source-brightgreen.svg)
 
 ## Demo
 
-![QR Code Generator Demo](screenshots/home.png)
-![QR Code Generator Demo](screenshots/qr_form.png)
-![QR Code Generator Demo](screenshots/result.png)
+![QR Code Generator Demo](screenshots/home.jpeg)
+![QR Code Generator Demo](screenshots/gen_qr.jpeg)
+![QR Code Generator Demo](screenshots/qr_result.jpeg)
+![QR Code Generator Demo](screenshots/qr_scan.jpeg)
+![QR Code Generator Demo](screenshots/qr_scan_result.jpeg)
 
 ### DARK MODE
-![QR Code Generator Demo](screenshots/home_dark.png)
-![QR Code Generator Demo](screenshots/qr_form_dark.png)
-![QR Code Generator Demo](screenshots/result_dark.png)
+![QR Code Generator Demo](screenshots/home_dark.jpeg)
+![QR Code Generator Demo](screenshots/gen_qr_dark.jpeg)
+![QR Code Generator Demo](screenshots/qr_result_dark.jpeg)
+![QR Code Generator Demo](screenshots/qr_scan_dark.jpeg)
+![QR Code Generator Demo](screenshots/qr_scan_result_dark.jpeg)
 
-A modern, user-friendly web application for generating QR codes from website URLs. Built with Django and styled with Bootstrap 5.
+A modern, user-friendly web application for generating QR codes from any text or data, and decoding QR codes to extract embedded information. Built with Django, OpenCV, and styled with Bootstrap 5.
 
 ## Features
 
-- Generate QR codes for website URLs
+### QR Code Generation
+- Generate QR codes from any text, URLs, or data
+- Support for both text and URL content types
+- Automatic URL detection and validation
 - Instant QR code generation
-- Fully responsive, mobile-friendly design
 - Download QR codes as PNG images
+
+### QR Code Scanning
+- Scan QR codes using device camera
+- Upload QR code images for scanning
+- Drag-and-drop image upload support
+- Extract and display embedded data
+- Automatic URL detection in scanned content
+- Copy scanned data to clipboard
+
+### User Interface
+- Fully responsive, mobile-friendly design
 - Modern UI with Bootstrap 5
-- Fast and lightweight
+- Dark mode support
+- Real-time camera preview
+- Image preview for uploads
+- Intuitive navigation and user feedback
 
 ## Prerequisites
 
 - Python 3.8+
 - Django 4.2+
+- OpenCV 4.5+
+- pyzbar (QR code decoding library)
 - pip (Python package manager)
 
 ## Installation
@@ -66,11 +89,14 @@ A modern, user-friendly web application for generating QR codes from website URL
 
 ## Usage
 
+### QR Code Generation
+
 1. **Generate a QR Code**
    - Navigate to the home page
    - Click on "Generate QR Code"
    - Enter a name for your QR code
-   - Enter the URL you want to encode
+   - Choose content type (URL or Text)
+   - Enter your content (URL or text)
    - Click "Generate QR Code"
 
 2. **Download the QR Code**
@@ -79,6 +105,28 @@ A modern, user-friendly web application for generating QR codes from website URL
 
 3. **Create Another QR Code**
    - Click "Create Another QR Code" to generate a new one
+
+### QR Code Scanning
+
+1. **Scan with Camera**
+   - Navigate to the home page
+   - Click on "Scan QR Code"
+   - Allow camera access when prompted
+   - Position the QR code in the camera view
+   - Click "Capture" to take a picture
+   - Click "Scan QR" to decode the captured image
+
+2. **Scan from Image File**
+   - On the scan page, use the upload section
+   - Drag and drop a QR code image or click to browse
+   - Preview the selected image
+   - Click "Scan This QR Code" to decode
+
+3. **View Scan Results**
+   - View the decoded data with automatic URL detection
+   - Copy the data to clipboard if needed
+   - Generate a new QR code from scanned data
+   - Scan another QR code or return to home
 
 ## Project Structure
 
